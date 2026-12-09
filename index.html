@@ -521,7 +521,7 @@ function vAjustes(){
   </div>
   <div class="card"><h2>Copia de seguridad</h2>
    <p class="mute">Tus datos viven en este navegador. Exporta una copia de vez en cuando.</p>
-   <div class="row"><button class="b p" onclick="exportar(true)">Guardar calendario para la revisión</button><button class="b" onclick="exportar()">Exportar copia</button><label class="b" style="min-width:0;color:var(--ink)">Importar copia<input type="file" accept=".json" class="hide" onchange="importar(this.files[0])"></label></div>
+   <div class="row"><button class="b p" onclick="exportar(true)">Guardar calendario para la revisión</button><button class="b" onclick="exportar()">Exportar copia</button><label class="b" style="min-width:0;color:var(--ink)">Importar copia<input type="file" accept=".json,application/json" class="hide" onchange="importar(this.files[0])"></label><label class="b" style="min-width:0;color:var(--ink)">📥 Añadir nómina<input type="file" accept=".json,application/json" class="hide" onchange="importar(this.files[0])"></label></div><small>«Añadir nómina» carga el archivo NOMINA_AAAA_MM.json que deja la revisión diaria en tu carpeta NÓMINAS; se suma a lo que ya tienes sin borrar el calendario.</small>
    <div class="row"><button class="b" onclick="if(confirm('¿Borrar todos los datos y volver a empezar?')){localStorage.removeItem(KEY);S=DEF();save();render()}">Restablecer todo</button></div>
   </div></div>`;
 }
@@ -531,7 +531,12 @@ function nuevoAño(){const ys=Object.keys(S.normativa).map(Number),u=Math.max(..
   c.festivos=[];c.plus4TDesde=null;if(n===2027)c.gratVacDias=22;S.normativa[n]=c;S.locales[n]=[];Y=n;save();
   alert(`Año ${n} creado. Añade sus festivos (los publica el DOGV) en Ajustes y revisa las tablas.`);render()}
 function exportar(rev){S.guardado=new Date().toISOString();save();const nomb=rev?"calendario-nominas.json":`auditor-nomina-copia-${hoyISO()}.json`;if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.exportar){window.webkit.messageHandlers.exportar.postMessage({nombre:nomb,texto:JSON.stringify(S,null,1)});return}const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=rev?"calendario-nominas.json":`auditor-nomina-copia-${hoyISO()}.json`;a.click();if(rev)setTimeout(()=>alert("Guardado como «calendario-nominas.json». Muévelo a Documentos › NÓMINAS 2026 (o configura Safari para descargar en esa carpeta) y en la próxima revisión lo compararé con tus nóminas."),300)}
-function importar(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();render();alert("Copia importada.")}catch(e){alert("El archivo no es válido.")}};r.readAsText(f)}
+function importar(f){if(!f)return;const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(e){alert("El archivo no es válido.");return}
+  if(d&&d.tipo==="nominas"){ // archivo de nómina nueva: se suma a lo que ya hay, sin borrar el calendario
+    const ks=Object.keys(d.nominas||{});for(const k of ks){S.nominas[k]=d.nominas[k];if(d.excesosPagados&&d.excesosPagados[k]!=null)S.excesosPagados[k]=d.excesosPagados[k]}
+    save();render();alert(ks.length?"Nómina añadida: "+ks.map(k=>{const[y,m]=k.split("-");return MESES[+m-1]+" "+y}).join(", ")+".":"El archivo no contiene nóminas.");return}
+  if(!d||!d.perfil||!d.nominas){alert("El archivo no es una copia de la app.");return}
+  S=d;save();alert("Copia importada.");location.reload()};r.readAsText(f)}
 
 function vAyuda(){return `<div class="card"><h2>Cómo funciona</h2>
 <p><b>1. Apunta tus días</b> en Calendario: mañana (M), tarde (T), noche (N), central (C), vacaciones (V), descanso por día de más (D), permiso (P), baja (B) o libre (L). Un día trabajado en sábado o domingo cuenta como jornada de cuarto turno.</p>
