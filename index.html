@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a66c2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nóminas">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+
+<title>CALCULADORA NÓMINAS</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#e3e3e8;--acc:#0a66c2;--ok:#1a7f37;--warn:#b25e00;--bad:#c62828;
+--M:#fff4c2;--T:#ffd9b3;--N:#c9d4ff;--C:#e6f4d7;--V:#d7f0ff;--D:#efe0ff;--P:#e8e8e8;--B:#ffd6d6;--L:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--card:#2c2c2e;--ink:#f2f2f7;--mute:#a1a1a6;--line:#3a3a3c;--acc:#4ea1ff;
+--M:#5a4d10;--T:#5e3a12;--N:#2c356a;--C:#2f4a20;--V:#17445e;--D:#4a2e66;--P:#3a3a3c;--B:#5e2222;--L:#2c2c2e}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0 12px 0 0}nav button{border:0;background:none;color:var(--mute);font:inherit;padding:6px 12px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--acc);color:#fff}main{max-width:1150px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 12px}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi .v{font-size:30px;font-weight:650}.kpi .l{color:var(--mute);font-size:13px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mute{color:var(--mute)}
+.alert{border-left:4px solid var(--warn);padding:10px 14px;background:color-mix(in srgb,var(--warn) 9%,var(--card));border-radius:8px;margin:8px 0}
+.alert.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--card))}.alert.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}th{color:var(--mute);font-weight:550;font-size:12px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 7px}
+input[type=number]{width:95px;text-align:right}button.b{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.month h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal .h{font-size:11px;color:var(--mute);text-align:center}
+.d{border:1px solid var(--line);border-radius:6px;min-height:40px;padding:2px 4px;font-size:11px;cursor:pointer;position:relative;background:var(--L)}
+.d .n{font-weight:600}.d .t{position:absolute;right:4px;bottom:2px;font-weight:700;font-size:12px}
+.d.we .n{color:var(--bad)}.d.fe{outline:2px dashed var(--bad);outline-offset:-2px}.d.x{visibility:hidden}.d.today{box-shadow:0 0 0 2px var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.legend span{padding:3px 8px;border-radius:6px;font-size:12px;border:1px solid var(--line)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px;min-width:330px}
+dialog::backdrop{background:#0006}.row{display:flex;gap:10px;align-items:center;margin:7px 0;flex-wrap:wrap}.row label{min-width:150px;color:var(--mute)}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.types button{padding:8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font:inherit;color:var(--ink)}
+.types button.sel{outline:2px solid var(--acc)}small{color:var(--mute)}.hide{display:none}
+.diff{font-weight:600}footer{color:var(--mute);font-size:12px;text-align:center;padding:20px}
+@media (max-width:700px){header{padding:8px 10px calc(8px) 10px;gap:8px;padding-top:max(8px,env(safe-area-inset-top))}header h1{font-size:15px}
+nav{display:flex;overflow-x:auto;width:100%;order:3;-webkit-overflow-scrolling:touch}nav button{white-space:nowrap;padding:6px 10px}
+main{padding:10px}.card{padding:12px;overflow-x:auto}.kpi .v{font-size:24px}.months{grid-template-columns:1fr}.row label{min-width:0;width:100%}
+table{font-size:13px}th,td{padding:5px 6px}dialog{min-width:0;width:94vw}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧾 CALCULADORA NÓMINAS</h1>
+  <nav id="nav"></nav>
+  <span style="flex:1"></span>
+  <label class="mute">Año <select id="year"></select></label>
+</header>
+<main id="main"></main>
+<footer>Tus datos se guardan solo en este dispositivo. No se envían a ningún sitio. Haz copias con «Ajustes → Exportar copia».</footer>
+
+<dialog id="dlg"></dialog>
+
+<script>
+"use strict";
+/* ====================== NORMATIVA ======================
+   Convenio Bebidas Refrescantes C. Valenciana 2025-2027 + Pacto Articulado Coceda Salem (efectos 1/04/2026).
+   Todos los valores son editables en Ajustes. */
+const NORMATIVA_DEFECTO = {
+  2025:{grupos:{"I":{base:40.61,noct:3.27,hextra:19.06},"II":{base:41.93,noct:3.37,hextra:19.67,exceso:165.36},"III":{base:44.54,noct:3.58,hextra:20.90,exceso:175.68},"IV":{base:44.92,noct:3.61,hextra:21.07,exceso:177.12},"V":{base:47.71,noct:3.85,hextra:22.45,exceso:188.72}},
+        plus4T:84.9317, plus4TDesde:null, plus4TAnterior:84.9317, desplazAnual:0, polivAnual:0, festivoPago:275, festivoMixto:70, gratVacDias:19, jornadaAnualH:1768, vacLaborables:22,
+        festivos:["2025-01-01","2025-01-06","2025-03-19","2025-04-18","2025-04-21","2025-05-01","2025-06-24","2025-08-15","2025-10-09","2025-10-13","2025-11-01","2025-12-06","2025-12-08","2025-12-25"]},
+  2026:{grupos:{"I":{base:42.58,noct:3.43,hextra:19.99},"II":{base:43.96,noct:3.54,hextra:20.63,exceso:165.36},"III":{base:46.70,noct:3.76,hextra:21.91,exceso:175.68},"IV":{base:47.10,noct:3.79,hextra:22.09,exceso:177.12},"V":{base:50.03,noct:4.04,hextra:23.56,exceso:188.72}},
+        ssTrabPct:6.50, ssEmpPct:33.85, plus4T:100, plus4TDesde:"2026-04-01", plus4TAnterior:84.9317, desplazAnual:1000, polivAnual:400, festivoPago:275, festivoMixto:70, gratVacDias:20, gratVacProrrateada:9.92, jornadaAnualH:1768, vacLaborables:22,
+        festivos:["2026-01-01","2026-01-06","2026-03-19","2026-04-03","2026-04-06","2026-05-01","2026-06-24","2026-08-15","2026-10-09","2026-10-12","2026-12-08","2026-12-25"]},
+  2027:{grupos:{"I":{base:43.64,noct:3.52,hextra:20.49},"II":{base:45.06,noct:3.63,hextra:21.15,exceso:169.49},"III":{base:47.87,noct:3.85,hextra:22.46,exceso:180.07},"IV":{base:48.28,noct:3.88,hextra:22.64,exceso:181.55},"V":{base:51.28,noct:4.14,hextra:24.15,exceso:193.44}},
+        ssTrabPct:6.52, ssEmpPct:33.93, plus4T:100, plus4TDesde:null, plus4TAnterior:100, desplazAnual:1000, polivAnual:400, festivoPago:275, festivoMixto:70, gratVacDias:22, gratVacProrrateada:0, jornadaAnualH:1768, vacLaborables:22, provisional:true,
+        festivos:["2027-01-01","2027-01-06","2027-03-19","2027-03-26","2027-03-29","2027-05-01","2027-10-09","2027-10-12","2027-11-01","2027-12-06","2027-12-08","2027-12-25"]},
+};
+// Nota: Grupo V es mensual en convenio (1.521,69 €/mes); el valor diario es aproximado (÷30,42).
+
+const TIPOS = {
+  M:{n:"Mañana",trab:1,h:"6–14"}, T:{n:"Tarde",trab:1,h:"14–22"}, N:{n:"Noche",trab:1,h:"22–6",noct:8}, C:{n:"Central",trab:1,h:"8–20"},
+  V:{n:"Vacaciones",just:1}, D:{n:"Descanso por día de más",trab:0}, P:{n:"Permiso retribuido",just:1}, B:{n:"Baja (IT)",just:1}, L:{n:"Libre",trab:0}
+};
+const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DOW=["L","M","X","J","V","S","D"];
+
+/* ====================== DATOS ====================== */
+const KEY="auditorNomina.v1";
+const DEF = () => ({
+  perfil:{nombre:"",ingreso:"2024-04-11",grupoInicial:"II",cambiosGrupo:[{desde:"2026-08-01",grupo:"III"}],desplaz:true,polivalencia:"auto",pagasProrr:{"2025":12,"2026":6,"2027":12},opcionFestivo:"pago",ssTipos:{cc:4.70,des:1.55,fp:0.10,mei:0.15},irpf:18.49},
+  locales:{2026:[]},   // fiestas locales de Salem: el usuario las añade
+  normativa:JSON.parse(JSON.stringify(NORMATIVA_DEFECTO)),
+  dias:{},              // "2026-07-04": {t:"M", hx:0, gen:0, nota:""}
+  nominas:{},
+  excesosPagados:{}
+});
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S) S=DEF();
+{const d=DEF();if(S.perfil&&S.perfil.pagasProrr==null){S.perfil.pagasProrr={"2025":12,"2026":6,"2027":12};delete S.perfil.prorrataHasta}for(const k in d)if(S[k]==null)S[k]=d[k];for(const y in d.normativa){if(!S.normativa[y])S.normativa[y]=d.normativa[y];else for(const k in d.normativa[y])if(S.normativa[y][k]==null)S.normativa[y][k]=d.normativa[y][k];}for(const k in d.perfil)if(S.perfil[k]==null)S.perfil[k]=d.perfil[k];for(const k in d.nominas)if(S.nominas[k]&&S.nominas[k].irpfRet==null&&d.nominas[k].irpfRet!=null)S.nominas[k]=d.nominas[k];for(const k in d.nominas)if(S.nominas[k]&&!S.nominas[k].abono&&d.nominas[k].abono)S.nominas[k].abono=d.nominas[k].abono;for(const k in d.nominas)if(S.nominas[k]&&((d.nominas[k].ppp!=null&&S.nominas[k].ppp==null)||(d.nominas[k].pagaExtra!=null&&S.nominas[k].pagaExtra==null)))S.nominas[k]=d.nominas[k];else if(!S.nominas[k]){S.nominas[k]=d.nominas[k];if(d.excesosPagados[k]&&S.excesosPagados[k]==null)S.excesosPagados[k]=d.excesosPagados[k]}}
+S.fiscal=S.fiscal||{}; if(!S.fiscal.alquiler) S.fiscal.alquiler={"2026":6000,"2027":4200}; if(!S.fiscal.alqTit) S.fiscal.alqTit={"2026":1,"2027":2}; if(S.fiscal.alquiler["2027"]===6000&&!S.fiscal.alq27ok){S.fiscal.alquiler["2027"]=4200;S.fiscal.alq27ok=1}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+let Y = Math.max(2026, Math.min(new Date().getFullYear(), 2027));
+const N = (y=Y)=> S.normativa[y] || S.normativa[Object.keys(S.normativa).sort().pop()];
+
+/* ====================== UTILIDADES ====================== */
+const pad=n=>String(n).padStart(2,"0");
+const iso=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+const dow=(y,m,d)=>(new Date(y,m,d).getDay()+6)%7; // 0 = lunes
+const eur=v=>(v||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const num=v=>(v||0).toLocaleString("es-ES",{maximumFractionDigits:2});
+const pISO=f=>{const [a,b,c]=f.split("-").map(Number);return new Date(a,b-1,c)};
+const hoyISO=()=>{const t=new Date();return iso(t.getFullYear(),t.getMonth(),t.getDate())};
+const festivosAño=y=>new Set([...(N(y).festivos||[]),...((S.locales[y])||[])]);
+const esNoLaborableEmpresa=(y,m,d)=>m===11&&(d===24||d===31); // Pacto art. 15
+function grupoEn(fecha){let g=S.perfil.grupoInicial;for(const c of [...S.perfil.cambiosGrupo].sort((a,b)=>a.desde<b.desde?-1:1)) if(fecha>=c.desde) g=c.grupo;return g}
+function añosAntig(fecha){const a=pISO(S.perfil.ingreso),f=pISO(fecha);let n=f.getFullYear()-a.getFullYear();if(f<new Date(f.getFullYear(),a.getMonth(),a.getDate()))n--;return n}
+function polivAnual(fecha){ // Pacto art. 5.d: grupos III-V, 400 € por tramo al cumplir 3, 4, 5 y 6 años de antigüedad
+  const p=S.perfil.polivalencia; if(p==="no") return 0;
+  const g=grupoEn(fecha); if(!["III","IV","V"].includes(g)) return 0;
+  const a=añosAntig(fecha); const tramos=Math.max(0,Math.min(4,a-2)); /* 3 años cumplidos = 1.er tramo */ return tramos*(N(+fecha.slice(0,4)).polivAnual||0);
+}
+
+/* ====================== CÁLCULO DE DÍAS ====================== */
+function analizarDia(y,m,d){
+  const f=iso(y,m,d), w=dow(y,m,d), fest=festivosAño(y).has(f), finde=w>=5, emp=esNoLaborableEmpresa(y,m,d);
+  const reg=S.dias[f]||null, tipo=reg?TIPOS[reg.t]:null;
+  const laborable=!finde&&!fest&&!emp;
+  const trabajado=!!(tipo&&tipo.trab);
+  const justificado=!!(tipo&&tipo.just);
+  const futuro=f>hoyISO()&&!reg;
+  const exigido=laborable&&!justificado&&!futuro ? 1:0; // jornada que el calendario te exige
+  let aporta=trabajado?1:0, festivoTrab=false, genFest=0;
+  if(trabajado&&(fest||emp)){festivoTrab=true; if(S.perfil.opcionFestivo==="pago"){aporta=0}else{aporta=0;genFest=2}}
+  return {f,w,fest,finde,emp,laborable,trabajado,justificado,exigido,aporta,festivoTrab,genFest,reg,
+          cuartoTurno:trabajado&&finde, noct:trabajado?(reg.hn!=null?reg.hn:(TIPOS[reg.t].noct||0)):0, hx:reg?(+reg.hx||0):0, gen:reg?(+reg.gen||0):0};
+}
+function resumenMes(y,m){
+  const r={y,m,registrados:0,trabajados:0,exigidos:0,laborables:0,fines4T:0,noct:0,hx:0,festivosTrab:0,gen:0,vacLab:0,vac:0,desplaz:0,saldo:0};
+  for(let d=1;d<=dim(y,m);d++){const a=analizarDia(y,m,d);
+    if(a.laborable)r.laborables++; if(a.reg)r.registrados++;
+    if(a.trabajado){r.trabajados++; r.desplaz++;} r.exigidos+=a.exigido; if(a.cuartoTurno)r.fines4T++;
+    r.noct+=a.noct; r.hx+=a.hx; if(a.festivoTrab)r.festivosTrab++; r.gen+=a.gen+a.genFest;
+    if(a.reg&&a.reg.t==="V"){r.vac++;if(a.laborable)r.vacLab++;}
+    r.saldo+= (a.trabajado&&!a.festivoTrab?1:0) - a.exigido + a.gen + a.genFest;
+  }
+  if(r.registrados===0){r.exigidos=0;r.saldo=0;} else r.saldo-= (S.excesosPagados[`${y}-${pad(m+1)}`]||0);
+  return r;
+}
+function resumenAño(y,hasta){ // hasta: índice de mes incluido
+  const meses=[];let t={trabajados:0,exigidos:0,saldo:0,registrados:0,fines4T:0,vacLab:0,festivosTrab:0,laborables:0,vac:0};
+  for(let m=0;m<=hasta;m++){const r=resumenMes(y,m);meses.push(r);for(const k in t)t[k]+=r[k]}
+  return {meses,t};
+}
+function laborablesAño(y){let n=0;for(let m=0;m<12;m++)for(let d=1;d<=dim(y,m);d++){const a=analizarDia(y,m,d);if(a.laborable)n++}return n}
+
+/* ====================== CÁLCULO DE NÓMINA ====================== */
+function mesesProrr(y){const v=(S.perfil.pagasProrr||{})[y];return v==null?(y<2026?12:0):+v}
+function esProrr(k){const [y,m]=k.split("-").map(Number);return m<=mesesProrr(y)}
+function gratVacPagadaDias(y,m){let d=0;for(let i=0;i<m;i++){const n=S.nominas[`${y}-${pad(i+1)}`];if(n&&n.gratVac)d+=n.gratVac/(n.precioBase||N(y).grupos[grupoEn(iso(y,i,15))].base)}return d}
+function nominaTeorica(y,m){
+  const k=`${y}-${pad(m+1)}`, real=S.nominas[k]||{}, r=resumenMes(y,m), nv=N(y), f1=iso(y,m,1), fUlt=iso(y,m,dim(y,m));
+  const usaCal=r.registrados>0;
+  // Pacto art. 12: los complementos y horas extra se pagan en la nómina del mes siguiente
+  const sig=S.perfil.plusesMesSiguiente!==false;
+  const ty=sig&&m===0?y-1:y, tm=sig?(m+11)%12:m;            // mes en que se trabajó lo que se cobra
+  const rc=sig?resumenMes(ty,tm):r, calC=rc.registrados>0, fUltT=iso(ty,tm,dim(ty,tm)), nvT=N(ty);
+  const etq=calC?`según tu calendario de ${MESES[tm].toLowerCase()}`:null;
+  // Grupo: si cambia dentro del mes se toma el del día 15
+  const g=grupoEn(iso(y,m,15)), G=nv.grupos[g]||{};
+  const p4=(nvT.plus4TDesde&&fUltT<nvT.plus4TDesde)?nvT.plus4TAnterior:nvT.plus4T;
+  const dias=dim(y,m);
+  const desplazDia=nv.desplazAnual? nv.desplazAnual/242 : 0;
+  const L=[];
+  const add=(c,q,p,realImp,nota,info)=>L.push({c,q,p,imp:+(q*p).toFixed(2),real:realImp,nota,info:!!info});
+  const prevY=S.nominas[`${y-1}-${pad(m+1)}`]||{}, futuro=!S.nominas[k], pat=S.perfil.patron4T!=="no";
+  const etqPrev=`previsto: como ${MESES[m].toLowerCase()} ${y-1}`;
+  add("Salario base (días naturales)",dias,G.base,real.dias!=null?+(real.dias*real.precioBase).toFixed(2):null,`Grupo ${g}`);
+  const fPag=(nv.gratVacDias!=null?90+nv.gratVacDias:110)/365, prorrateado=esProrr(k);
+  if(prorrateado) add("Prorrata de pagas extra (P.P.P.)",dias,+(G.base*fPag).toFixed(4),real.ppp!=null?real.ppp:null,`pagas prorrateadas: ${Math.round(fPag*365)} días de paga al año ÷ 365`);
+  if(!prorrateado&&(m===10||m===11)&&(real.pagaExtra||!S.nominas[k])&&(m===10||!S.nominas[`${y}-11`]?.pagaExtra)){
+    const corte=mesesProrr(y)>0;
+    let dNo=0; for(let i=0;i<12;i++){if(!esProrr(`${y}-${pad(i+1)}`))dNo+=dim(y,i)}
+    add("Paga extra de Navidad",+(30*dNo/365).toFixed(3),G.base,real.pagaExtra!=null?real.pagaExtra:null,corte?`30 días × ${dNo}/365 días sin prorratear (la otra parte ya se cobró prorrateada)`:"30 días de salario base");
+  } else if(real.pagaExtra) add("Paga extra / regularización",1,real.pagaExtra,real.pagaExtra,"",1);
+  if(futuro&&(m===2||m===6)){ // beneficios (marzo) y verano (julio): parte no prorrateada del periodo de devengo
+    const noProrr=(yy,mm)=>!esProrr(`${yy}-${pad(mm+1)}`);
+    let dNo=0; const ini=m===2?[y-1,0]:[y-1,6];
+    for(let i=0;i<12;i++){const yy=ini[0]+Math.floor((ini[1]+i)/12), mm=(ini[1]+i)%12; if(noProrr(yy,mm))dNo+=dim(yy,mm)}
+    if(dNo>0) add(m===2?"Paga de beneficios (prevista)":"Paga de verano (prevista)",+(30*dNo/365).toFixed(3),G.base,null,`30 días × ${dNo}/365 días cobrados con 14 pagas`);
+  }
+  const hn=calC?rc.noct:(futuro?(prevY.hNoct||0):(real.hNoct||0));
+  add("Horas nocturnas",hn,G.noct,real.hNoct!=null?+(real.hNoct*real.precioNoct).toFixed(2):null,etq||(futuro?etqPrev:"horas de tu nómina"));
+  const j4=calC?rc.fines4T:(futuro?(pat?(prevY.j4T||0):0):(real.j4T||0));
+  add("Plus cuarto turno (jornada de fin de semana)",j4,p4,real.j4T!=null?+(real.j4T*real.precio4T).toFixed(2):null,etq||(futuro?(pat?etqPrev:"sin cuarto turno (elegido en Impuestos)"):"jornadas de tu nómina"));
+  const exc=S.excesosPagados[k]||0;
+  if(exc||real.excesos) add("Excesos de jornada pagados",exc||real.excesos,G.exceso||0,real.excesos!=null?+(real.excesos*(real.precioExceso||0)).toFixed(2):null,"se descuentan de tu saldo de días de más");
+  if(S.perfil.desplaz&&nvT.desplazAnual){
+    const fDesde=nvT.plus4TDesde||iso(ty,tm,1); const est=!calC&&!real.desplazDias;
+    const qd=fUltT<fDesde?0:(calC?rc.desplaz+rc.vacLab:(real.desplazDias||rc.laborables));
+    add("Plus desplazamiento",qd,+desplazDia.toFixed(4),real.desplazDias!=null?+(real.desplazDias*(real.precioDesplaz||0)).toFixed(2):null,calC?etq+" (trabajados + vacaciones laborables)":est?"estimado con los días laborables":"días de tu nómina");
+  }
+  const pa=(nv.plus4TDesde&&fUlt<nv.plus4TDesde)?0:polivAnual(iso(y,m,15));
+  if(pa||real.polival) add("Complemento polivalencia",dias,+(pa/365).toFixed(4),real.polival!=null?real.polival:null,pa?`${pa} €/año (art. 5.d Pacto)`:"");
+  if(rc.festivosTrab) add("Festivos trabajados",rc.festivosTrab,S.perfil.opcionFestivo==="pago"?nvT.festivoPago:nvT.festivoMixto,real.festivo!=null?real.festivo:null,(S.perfil.opcionFestivo==="pago"?"opción 275 €":"opción 70 € + 2 días")+(etq?" · "+etq:""));
+  if(rc.hx) add("Horas extra",rc.hx,G.hextra,null,etq||"");
+  if(r.vac) add("Vacaciones disfrutadas este mes",r.vac,0,null,`${r.vac} días naturales (${r.vacLab} laborables): ya van pagados dentro del salario base`,1);
+  { // Gratificación de vacaciones (convenio art. 11): se paga al empezar a disfrutarlas
+    const pagadosAntes=gratVacPagadaDias(y,m), pend=+Math.max(0,(nv.gratVacDias||0)-(nv.gratVacProrrateada||0)-pagadosAntes).toFixed(2);
+    const vacCal=r.vac+(sig?rc.vac:0);
+    if(!real.gratVac && vacCal>0 && pend>0.05) add("Gratificación de vacaciones pendiente",pend,G.base,S.nominas[k]?0:null,`te quedan ${num(pend)} de ${nv.gratVacDias} días del año; tienes vacaciones en ${sig&&rc.vac?MESES[tm].toLowerCase():MESES[m].toLowerCase()}`);
+  }
+  if(real.gratVac) add("Gratificación de vacaciones",1,real.gratVac,real.gratVac,`${num(real.gratVac/G.base)} días pagados; total año: ${nv.gratVacDias} días = ${eur(nv.gratVacDias*G.base)}`,1);
+  if(real.atrasos) add("Atrasos",1,real.atrasos,real.atrasos,"pide el desglose a la empresa",1);
+  if(real.otros) add("Otros conceptos",1,real.otros,real.otros,real.nota||"",1);
+  const dev=L.reduce((s,x)=>s+x.imp,0);
+  // Prorrata de pagas (estimación: 2 extras + beneficios de 30 días + gratif. vacaciones)
+  const prorr=prorrateado?0:+(G.base*fPag*dias).toFixed(2);
+  const pagaCobrada=L.filter(x=>/^Paga extra/.test(x.c)).reduce((a,x)=>a+x.imp,0);
+  const base=dev-(real.atrasos||0)-pagaCobrada+prorr;
+  const t=S.perfil.ssTipos, ss={cc:base*t.cc/100,des:base*t.des/100,fp:base*t.fp/100,mei:base*t.mei/100};
+  const ssTot=Object.values(ss).reduce((a,b)=>a+b,0);
+  const irpfPct=real.irpf!=null?real.irpf:S.perfil.irpf, irpf=dev*irpfPct/100;
+  return {k,g,L,dev,prorr,prorrateado,base,ss,ssTot,irpfPct,irpf,liq:dev-ssTot-irpf,real,usaCal,r};
+}
+function hallazgos(){
+  const out=[];
+  for(const k of Object.keys(S.nominas).sort()){
+    const [y,mm]=k.split("-").map(Number); if(y!==Y) continue; const m=mm-1, n=nominaTeorica(y,m);
+    for(const l of n.L){ if(l.real==null||l.info) continue; const d=+(l.real-l.imp).toFixed(2);
+      if(Math.abs(d)>=Math.max(0.5,Math.abs(l.imp)*0.01)) out.push({k,mes:MESES[m],c:l.c,d,teo:l.imp,real:l.real});}
+  }
+  return out;
+}
+
+
+/* ====================== IMPUESTOS Y RENTA ====================== */
+const ESC_EST=[[12450,9.5],[20200,12],[35200,15],[60000,18.5],[300000,22.5],[Infinity,24.5]];
+const ESC_CV={2026:[[12000,8.8],[22000,11.7],[32000,14.6],[42000,17],[52000,19.4],[62000,21.9],[72000,24.4],[100000,26.1],[150000,27.35],[200000,28.35],[Infinity,29.35]]};
+const MIN_PERS={est:5550,cv:6105};
+function cuotaEsc(esc,x){let c=0,prev=0;for(const [h,t] of esc){if(x<=prev)break;c+=(Math.min(x,h)-prev)*t/100;prev=h}return c}
+function redTrabajo(rn){if(rn<=14852)return 7302;if(rn<=17673.52)return 7302-1.75*(rn-14852);if(rn<=19747.5)return Math.max(0,2364.34-1.14*(rn-17673.52));return 0}
+function dedAlquiler(bl,y){ // Deducción autonómica CV por arrendamiento de vivienda habitual (art. 4.1.n Ley 13/1997)
+  const f=S.fiscal||{}, pag=+((f.alquiler||{})[y]||0); if(!pag) return {imp:0,pag:0,pct:0,tope:0,fac:0};
+  const ncond=(+f.alqJoven||0)+(+f.alqOtra||0), pct=ncond>=2?30:ncond==1?25:20, tope=(ncond>=2?1100:ncond==1?950:800)/Math.max(1,+((f.alqTit||{})[y]||1));
+  const fac=bl<=27000?1:bl>=30000?0:1-(bl-27000)/3000;
+  return {imp:Math.min(pag*pct/100,tope)*fac,pag,pct,tope,fac};
+}
+function cuotaAnual(integros,ss,y=Y){
+  const f=S.fiscal||{}, gastos=ss+2000+(+f.otrosGastos||0), rn=Math.max(0,integros-gastos), red=redTrabajo(rn), bl=Math.max(0,rn-red);
+  const minE=MIN_PERS.est+(+f.minFam||0), minC=MIN_PERS.cv+(+f.minFam||0)*1.1;
+  const escCV=ESC_CV[Y]||ESC_CV[2026];
+  const est=Math.max(0,cuotaEsc(ESC_EST,bl)-cuotaEsc(ESC_EST,Math.min(bl,minE))), cv=Math.max(0,cuotaEsc(escCV,bl)-cuotaEsc(escCV,Math.min(bl,minC)));
+  const alq=dedAlquiler(bl,y), alqImp=Math.min(alq.imp,cv);
+  const total=Math.max(0,est+cv-alqImp-(+f.deducciones||0));
+  return {gastos,rn,red,bl,minE,minC,est,cv,alq,alqImp,total};
+}
+const ESC_RET=[[12450,19],[20200,24],[35200,30],[60000,37],[300000,45],[Infinity,47]];
+function cuotaRetencion(integros,ss){ // procedimiento general de retenciones (escala del art. 101 LIRPF)
+  const f=S.fiscal||{}, rn=Math.max(0,integros-ss-2000-(+f.otrosGastos||0)), bl=Math.max(0,rn-redTrabajo(rn)), min=MIN_PERS.est+(+f.minFam||0);
+  return Math.max(0,cuotaEsc(ESC_RET,bl)-cuotaEsc(ESC_RET,Math.min(bl,min)));
+}
+function fiscalAño(y){
+  const nv=N(y), meses=[];
+  for(let m=0;m<12;m++){const k=`${y}-${pad(m+1)}`, R=S.nominas[k];
+    if(R&&R.irpfRet!=null){meses.push({m,real:1,bruto:R.baseIrpf||R.devengado,irpf:R.irpfRet,ssT:R.ssTrab,ssE:R.ssEmp,tipo:R.irpf});}
+    else {const n=nominaTeorica(y,m); const baseCC=n.base; meses.push({m,real:0,bruto:+n.dev.toFixed(2),irpf:0,ssT:+(baseCC*(nv.ssTrabPct||6.5)/100).toFixed(2),ssE:+(baseCC*(nv.ssEmpPct||33.85)/100).toFixed(2)});}
+  }
+  // Retención prevista para los meses sin nómina: como lo hace la empresa (arts. 82-87 RIRPF):
+  // calcula la "cuota de retención" con la escala de retenciones (no con la escala valenciana real) y
+  // regulariza el tipo sobre lo que ya ha retenido. La diferencia con la cuota real es lo que sale en la renta.
+  const integ=meses.reduce((a,x)=>a+x.bruto,0), ss=meses.reduce((a,x)=>a+x.ssT,0), c=cuotaAnual(integ,ss,y), cr=cuotaRetencion(integ,ss);
+  const ret=meses.filter(x=>x.real).reduce((a,x)=>a+x.irpf,0), brutoFut=meses.filter(x=>!x.real).reduce((a,x)=>a+x.bruto,0);
+  let tipoFut=brutoFut>0?Math.max(0,Math.floor((cr-ret)/brutoFut*10000)/100):0;
+  for(const x of meses) if(!x.real){x.tipo=tipoFut;x.irpf=+(x.bruto*tipoFut/100).toFixed(2)}
+  for(const x of meses){x.neto=+(x.bruto-x.irpf-x.ssT).toFixed(2);x.coste=+(x.bruto+x.ssE).toFixed(2)}
+  const retTot=meses.reduce((a,x)=>a+x.irpf,0);
+  return {meses,integ,ss,c,cr,retTot,resultado:c.total-retTot,tipoFut};
+}
+function grafica(meses){
+  const W=1000,H=300,pl=50,pb=30,bw=(W-pl-10)/12*0.7, mx=Math.max(...meses.map(x=>x.coste))*1.08||1;
+  const col={neto:"#2a78c5",irpf:"#e07b39",ssT:"#8a63c9",ssE:"#9aa5b1"};
+  const yv=v=>H-pb-(v/mx)*(H-pb-10);
+  let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Reparto mensual de tu sueldo">`;
+  for(let i=0;i<=4;i++){const v=mx/4*i;g+=`<line x1="${pl}" x2="${W-5}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${yv(v)+4}" font-size="11" text-anchor="end" fill="var(--mute)">${Math.round(v)}</text>`}
+  meses.forEach((x,i)=>{const cx=pl+(i+0.15)*(W-pl-10)/12;let acc=0;
+    for(const [k,lab] of [["neto","Neto"],["irpf","IRPF"],["ssT","SS tuya"],["ssE","SS empresa"]]){const v=Math.max(0,x[k]);
+      g+=`<rect x="${cx}" y="${yv(acc+v)}" width="${bw}" height="${Math.max(0,yv(acc)-yv(acc+v))}" fill="${col[k]}" opacity="${x.real?1:0.45}"><title>${MESES[x.m]} · ${lab}: ${eur(v)}${x.real?'':' (previsto)'}</title></rect>`;acc+=v}
+    g+=`<text x="${cx+bw/2}" y="${H-10}" font-size="11" text-anchor="middle" fill="var(--mute)">${MESES[x.m].slice(0,3)}${x.real?'':'*'}</text>`});
+  g+=`</svg><div class="legend">${[["neto","Neto que cobras"],["irpf","IRPF retenido"],["ssT","Seguridad Social que pagas tú"],["ssE","Seguridad Social que paga la empresa por ti"]].map(([k,l])=>`<span><span style="display:inline-block;width:10px;height:10px;background:${col[k]};border-radius:2px"></span> ${l}</span>`).join("")}<span class="mute">* mes previsto (barra clara)</span></div>`;
+  return g;
+}
+function vImp(){
+  const F=fiscalAño(Y), c=F.c, f=S.fiscal||{}, P=S.perfil;
+  const tot=k=>F.meses.reduce((a,x)=>a+x[k],0);
+  const costeTot=tot("coste"), cuñaFiscal=tot("irpf")+tot("ssT")+tot("ssE");
+  const res=F.resultado;
+  const mp=mesesProrr(Y);
+  return `<div class="card"><h2>Ajustes de la simulación ${Y}</h2>
+   <div class="row"><label>Pagas en ${Y}</label><select onchange="(S.perfil.pagasProrr=S.perfil.pagasProrr||{})[${Y}]=+this.value;save();render()">${[[12,"12 pagas (prorrateadas todo el año)"],[0,"14 pagas"],...[1,2,3,4,5,6,7,8,9,10,11].map(n=>[n,`Prorrateadas de enero a ${MESES[n-1].toLowerCase()}, luego 14 pagas`])].map(([v,l])=>`<option value="${v}" ${mp===v?'selected':''}>${l}</option>`).join("")}</select></div>
+   <div class="row"><label>Cuarto turno en meses futuros</label><select onchange="S.perfil.patron4T=this.value;save();render()"><option value="si" ${P.patron4T!=='no'?'selected':''}>Como el mismo mes del año anterior</option><option value="no" ${P.patron4T==='no'?'selected':''}>Sin cuarto turno</option></select></div>
+   <div class="row"><label>Mínimo por hijos/familia (€)</label><input type="number" value="${f.minFam||0}" onchange="(S.fiscal=S.fiscal||{}).minFam=+this.value;save();render()"><small>0 si declaras solo, sin hijos</small></div>
+   <div class="row"><label>Alquiler de vivienda habitual pagado en ${Y} (€/año)</label><input type="number" value="${(f.alquiler||{})[Y]||0}" onchange="((S.fiscal=S.fiscal||{}).alquiler=S.fiscal.alquiler||{})[${Y}]=+this.value;save();render()"><small>solo tu parte: 12 × lo que pagas tú al mes; 0 si no vives de alquiler</small></div>
+   <div class="row"><label>Personas que firman el contrato y se aplican la deducción</label><input type="number" min="1" value="${(f.alqTit||{})[Y]||1}" onchange="((S.fiscal=S.fiscal||{}).alqTit=S.fiscal.alqTit||{})[${Y}]=Math.max(1,+this.value);save();render()"><small>si sois 2, el tope de la deducción se reparte a partes iguales</small></div>
+   <div class="row"><label>Tengo 35 años o menos</label><input type="checkbox" ${f.alqJoven?'checked':''} onchange="(S.fiscal=S.fiscal||{}).alqJoven=this.checked?1:0;save();render()" style="width:auto"><small>sube la deducción del 20 % al 25 %</small></div>
+   <div class="row"><label>Discapacidad o víctima de violencia de género</label><input type="checkbox" ${f.alqOtra?'checked':''} onchange="(S.fiscal=S.fiscal||{}).alqOtra=this.checked?1:0;save();render()" style="width:auto"><small>con dos condiciones, 30 %</small></div>
+   <div class="row"><label>Otras deducciones en cuota (€)</label><input type="number" value="${f.deducciones||0}" onchange="(S.fiscal=S.fiscal||{}).deducciones=+this.value;save();render()"><small>donativos, otras deducciones valencianas…</small></div>
+   <div class="row"><label>Otros gastos deducibles (€)</label><input type="number" value="${f.otrosGastos||0}" onchange="(S.fiscal=S.fiscal||{}).otrosGastos=+this.value;save();render()"><small>cuota sindical, colegio profesional…</small></div></div>
+  <div class="card"><h2>Renta ${Y} (declaración que presentarás en abril–junio de ${Y+1})</h2>
+   <div class="grid">
+    <div class="kpi"><div class="v ${res>0?'bad':'ok'}">${res>0?'A pagar':'A devolver'} ${eur(Math.abs(res))}</div><div class="l">Resultado estimado de la declaración</div></div>
+    <div class="kpi"><div class="v">${eur(c.total)}</div><div class="l">IRPF que te corresponde pagar en el año</div></div>
+    <div class="kpi"><div class="v">${eur(F.retTot)}</div><div class="l">IRPF que te retiene la empresa</div></div>
+    <div class="kpi"><div class="v">${num(F.integ?c.total/F.integ*100:0)} %</div><div class="l">Tipo efectivo real</div></div></div>
+   <table style="margin-top:12px"><tr><th>Cálculo (como lo haría Hacienda)</th><th>Importe</th></tr>
+    <tr><td>Rendimientos íntegros del trabajo (bruto que tributa)</td><td>${eur(F.integ)}</td></tr>
+    <tr><td>− Seguridad Social que pagas tú</td><td>−${eur(F.ss)}</td></tr>
+    <tr><td>− Otros gastos deducibles (2.000 € fijos${f.otrosGastos?' + los tuyos':''})</td><td>−${eur(c.gastos-F.ss)}</td></tr>
+    <tr><td>= Rendimiento neto</td><td>${eur(c.rn)}</td></tr>
+    <tr><td>− Reducción por rendimientos del trabajo (solo si ganas poco)</td><td>−${eur(c.red)}</td></tr>
+    <tr><td><b>= Base liquidable</b></td><td><b>${eur(c.bl)}</b></td></tr>
+    <tr><td>Cuota estatal (escala estatal, mínimo personal ${eur(c.minE)})</td><td>${eur(c.est)}</td></tr>
+    <tr><td>Cuota autonómica valenciana (Ley 5/2026, mínimo personal ${eur(c.minC)})</td><td>${eur(c.cv)}</td></tr>
+    ${c.alq.pag?`<tr><td>− Deducción valenciana por alquiler: ${c.alq.pct} % de ${eur(c.alq.pag)}, tope ${eur(c.alq.tope)}${((f.alqTit||{})[Y]||1)>1?' (tope repartido entre '+((f.alqTit||{})[Y])+' titulares)':''}${c.alq.fac<1?` × ${num(c.alq.fac*100)} % (tu base liquidable pasa de 27.000 €; a partir de 30.000 € se pierde)`:''}</td><td>−${eur(c.alqImp)}</td></tr>`:''}
+    ${f.deducciones?`<tr><td>− Otras deducciones</td><td>−${eur(+f.deducciones)}</td></tr>`:''}
+    <tr><td><b>= Cuota líquida (lo que te toca pagar de IRPF)</b></td><td><b>${eur(c.total)}</b></td></tr>
+    <tr><td>− Retenciones de tus nóminas${F.meses.some(x=>!x.real)?` (meses previstos al ${num(F.tipoFut)} %, el tipo que calcularía la empresa con su escala de retenciones)`:''}</td><td>−${eur(F.retTot)}</td></tr>
+    <tr><th>${res>0?'A PAGAR':'A DEVOLVER'}</th><th class="${res>0?'bad':'ok'}">${eur(Math.abs(res))}</th></tr></table>
+   <small>Estimación para declaración individual con un solo pagador. ${Y>2026?'Para '+Y+' uso la escala valenciana de 2026 (la de '+Y+' bajará algo más, así que el resultado real será un poco mejor). ':''}Si tienes hijos, hipoteca anterior a 2013, plan de pensiones o donativos, añádelo arriba. Alquiler: guarda el contrato y los justificantes de pago (transferencia o recibo bancario; en efectivo no vale) y anota el NIF del casero, que te lo pide Renta Web.</small></div>
+  <div class="card"><h2>Mes a mes: a dónde va tu sueldo</h2>${grafica(F.meses)}
+   <table><tr><th>Mes</th><th>Bruto</th><th>IRPF retenido</th><th>Tipo IRPF</th><th>SS tuya</th><th>Neto</th><th>SS empresa</th><th>Coste total para la empresa</th></tr>
+   ${F.meses.map(x=>`<tr><td>${MESES[x.m]}${x.real?'':' <small>(previsto)</small>'}</td><td>${eur(x.bruto)}</td><td>${eur(x.irpf)}</td><td>${num(x.tipo)} %</td><td>${eur(x.ssT)}</td><td>${eur(x.neto)}</td><td>${eur(x.ssE)}</td><td>${eur(x.coste)}</td></tr>`).join("")}
+   <tr><th>Total ${Y}</th><th>${eur(tot("bruto"))}</th><th>${eur(tot("irpf"))}</th><th></th><th>${eur(tot("ssT"))}</th><th>${eur(tot("neto"))}</th><th>${eur(tot("ssE"))}</th><th>${eur(costeTot)}</th></tr></table>
+   <p>De cada 100 € que cuestas a la empresa, tú cobras <b>${num(tot("neto")/costeTot*100)} €</b>; el resto (<b>${eur(cuñaFiscal)}</b> en el año) son impuestos y cotizaciones: IRPF ${eur(tot("irpf"))}, tu Seguridad Social ${eur(tot("ssT"))} y la de la empresa ${eur(tot("ssE"))}.</p></div>`;
+}
+/* ====================== INTERFAZ ====================== */
+const PAGES={inicio:"Resumen",cal:"Calendario",nomina:"Nómina",imp:"Impuestos y renta",ajustes:"Ajustes",ayuda:"Cómo funciona"};
+let page="inicio";
+function nav(){document.getElementById("nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button class="${k===page?'on':''}" onclick="go('${k}')">${v}</button>`).join("")}
+function go(p){page=p;render()}
+function yearSel(){const s=document.getElementById("year");const ys=[...new Set([...Object.keys(S.normativa).map(Number),Y])].sort();s.innerHTML=ys.map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join("");s.onchange=e=>{Y=+e.target.value;render()}}
+function render(){nav();yearSel();const el=document.getElementById("main");el.innerHTML=({inicio:vInicio,cal:vCal,nomina:vNomina,imp:vImp,ajustes:vAjustes,ayuda:vAyuda})[page]();if(page==="cal")bindCal()}
+
+function mesActualIdx(){const t=new Date();return t.getFullYear()>Y?11:t.getFullYear()<Y?-1:t.getMonth()}
+function vInicio(){
+  const hasta=mesActualIdx(); const {meses,t}=resumenAño(Y,Math.max(hasta,0));
+  const jornadaH=N().jornadaAnualH, jornadas=Math.round(jornadaH/8), labs=laborablesAño(Y), vac=N().vacLaborables;
+  const teoCal=labs-vac; const saldo=t.saldo;
+  const locales=(S.locales[Y]||[]).length;
+  const hs=hallazgos();
+  let alerts="";
+  if(locales<2) alerts+=`<div class="alert">Faltan las <b>fiestas locales de Salem</b> de ${Y} (${locales}/2). Añádelas en <a href="#" onclick="go('ajustes')">Ajustes</a> para que el cálculo de días sea exacto.</div>`;
+  if(t.registrados>0) alerts+=`<div class="alert">Cuando actualices el calendario, pulsa <b>Ajustes → Guardar calendario para la revisión</b> para que lo compare con tus nóminas.${S.guardado?` Último guardado: ${new Date(S.guardado).toLocaleDateString("es-ES")}.`:''}</div>`;
+  if(t.registrados===0) alerts+=`<div class="alert">Todavía no has apuntado ningún día. Ve a <a href="#" onclick="go('cal')">Calendario</a> y marca tus turnos (puedes rellenar una semana entera de golpe).</div>`;
+  if(saldo>=1) alerts+=`<div class="alert ok">👉 <b>Llevas ${num(saldo)} día(s) de más</b> en ${Y}. ${saldo>=3?`Según el Pacto puedes pedir disfrutar <b>${Math.floor(saldo/3)}</b> (1 de cada 3 acumulados) o que te los paguen a ${eur(N().grupos[grupoEn(hoyISO())]?.exceso)} cada uno.`:"Cuando acumules 3 puedes pedir disfrutar uno."}</div>`;
+  if(saldo<=-1&&t.registrados>0) alerts+=`<div class="alert">Según lo apuntado te faltan ${num(-saldo)} jornada(s) respecto al calendario. Revisa si hay días sin apuntar (vacaciones, permisos, bajas).</div>`;
+  for(const h of hs) alerts+=`<div class="alert ${h.d<0?'bad':'ok'}"><b>${h.mes}:</b> ${h.c}${h.d>0?' (a tu favor)':''}. ${h.info?`Te correspondería aprox. ${eur(-h.d)}.`:`Nómina ${eur(h.real)} · cálculo ${eur(h.teo)} · diferencia <b class="${h.d<0?'bad':'ok'}">${h.d>0?'+':''}${eur(h.d)}</b>`}</div>`;
+  return `
+  <div class="card"><h2>Estado ${Y} ${hasta>=0?`(hasta ${MESES[hasta].toLowerCase()})`:""}</h2>
+   <div class="grid">
+    <div class="kpi"><div class="v ${saldo>0?'ok':saldo<0?'warn':''}">${saldo>0?'+':''}${num(saldo)}</div><div class="l">Días de más (saldo)</div></div>
+    <div class="kpi"><div class="v">${t.trabajados}</div><div class="l">Jornadas trabajadas apuntadas</div></div>
+    <div class="kpi"><div class="v">${t.exigidos}</div><div class="l">Jornadas que exige el calendario</div></div>
+    <div class="kpi"><div class="v">${t.fines4T}</div><div class="l">Jornadas de fin de semana (4.º turno)</div></div>
+    <div class="kpi"><div class="v">${t.vacLab} / ${vac}</div><div class="l">Vacaciones disfrutadas (días laborables)</div></div>
+    <div class="kpi"><div class="v">${num(Math.max(0,(N().gratVacDias||0)-(N().gratVacProrrateada||0)-gratVacPagadaDias(Y,12)))}</div><div class="l">Días de gratificación de vacaciones por cobrar</div></div>
+   </div></div>
+  <div class="card"><h2>Avisos</h2>${alerts||'<div class="alert ok">Todo en orden con los datos que tienes apuntados.</div>'}</div>
+  <div class="card"><h2>Jornada anual ${Y}</h2>
+   <table><tr><th>Concepto</th><th>Valor</th></tr>
+   <tr><td>Días laborables (lunes a viernes, sin festivos ni 24/31 dic)</td><td>${labs}</td></tr>
+   <tr><td>Menos vacaciones (días laborables)</td><td>−${vac}</td></tr>
+   <tr><td><b>Jornadas según calendario</b></td><td><b>${teoCal}</b></td></tr>
+   <tr><td>Jornada anual del convenio: ${num(jornadaH)} h ÷ 8 h</td><td>${jornadas}</td></tr>
+   <tr><td>Diferencia que debe ajustar el calendario de empresa</td><td class="${teoCal-jornadas>0?'warn':''}">${teoCal-jornadas}</td></tr></table>
+   <p class="mute">Si trabajas más jornadas que las del convenio sin compensación, son días de más. El calendario de fábrica suele ajustar esta diferencia con días de flexibilidad.</p></div>
+  <div class="card"><h2>Por meses</h2><table><tr><th>Mes</th><th>Trabajadas</th><th>Exigidas</th><th>Fin de semana</th><th>Festivos trab.</th><th>Excesos pagados</th><th>Saldo mes</th></tr>
+   ${meses.map(r=>`<tr><td>${MESES[r.m]}</td><td>${r.trabajados}</td><td>${r.exigidos}</td><td>${r.fines4T}</td><td>${r.festivosTrab}</td><td>${S.excesosPagados[`${Y}-${pad(r.m+1)}`]||0}</td><td class="${r.saldo>0?'ok':r.saldo<0?'warn':''}">${r.saldo>0?'+':''}${num(r.saldo)}</td></tr>`).join("")}</table></div>`;
+}
+
+let sel=null; // tipo seleccionado para pintar
+function vCal(){
+  const fs=festivosAño(Y), hoy=hoyISO();
+  let h=`<div class="card"><h2>Calendario ${Y}</h2>
+  <p class="mute">Elige un turno y haz clic en los días para pintarlos. Sin turno elegido, el clic abre el detalle del día (horas extra, notas…). Los festivos tienen borde rojo discontinuo.</p>
+  <div class="legend">${Object.entries(TIPOS).map(([k,v])=>`<span style="background:var(--${k});cursor:pointer;${sel===k?'outline:2px solid var(--acc)':''}" onclick="sel=sel==='${k}'?null:'${k}';render()"><b>${k}</b> ${v.n}</span>`).join("")}
+  <span style="cursor:pointer;${sel==='X'?'outline:2px solid var(--acc)':''}" onclick="sel=sel==='X'?null:'X';render()">✕ Borrar</span></div>
+  <div class="row"><button class="b" onclick="rellenarSemana()">Rellenar un rango de días…</button><span class="mute">${sel?`Pintando: <b>${sel==='X'?'Borrar':TIPOS[sel].n}</b>`:'Modo detalle'}</span></div></div><div class="months">`;
+  for(let m=0;m<12;m++){const r=resumenMes(Y,m);
+    h+=`<div class="card month"><h3><span>${MESES[m]}</span><span class="${r.saldo>0?'ok':r.saldo<0?'warn':'mute'}" title="saldo de días del mes">${r.registrados?(r.saldo>0?'+':'')+num(r.saldo):''}</span></h3><div class="cal">${DOW.map(x=>`<div class="h">${x}</div>`).join("")}`;
+    for(let i=0;i<dow(Y,m,1);i++)h+=`<div class="d x"></div>`;
+    for(let d=1;d<=dim(Y,m);d++){const f=iso(Y,m,d),w=dow(Y,m,d),reg=S.dias[f];
+      h+=`<div class="d ${w>=5?'we':''} ${fs.has(f)||esNoLaborableEmpresa(Y,m,d)?'fe':''} ${f===hoy?'today':''}" data-f="${f}" style="${reg?`background:var(--${reg.t})`:''}" title="${reg?TIPOS[reg.t].n:''}${reg&&reg.nota?' · '+reg.nota:''}"><span class="n">${d}</span>${reg?`<span class="t">${reg.t}${reg.hx?'+':''}</span>`:''}</div>`;}
+    h+=`</div><small>${r.trabajados} trabajadas · ${r.exigidos} exigidas · ${r.noct} h noct.</small></div>`;}
+  return h+"</div>";
+}
+function bindCal(){document.querySelectorAll(".d[data-f]").forEach(el=>el.onclick=()=>{const f=el.dataset.f;
+  if(sel==="X"){delete S.dias[f];save();render()} else if(sel){S.dias[f]={...(S.dias[f]||{}),t:sel};save();render()} else detalle(f)})}
+function detalle(f){const r=S.dias[f]||{t:"",hx:0,gen:0,nota:""};const dl=document.getElementById("dlg");
+  dl.innerHTML=`<h3 style="margin-top:0">${pISO(f).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}</h3>
+  <div class="types">${Object.entries(TIPOS).map(([k,v])=>`<button type="button" data-t="${k}" class="${r.t===k?'sel':''}" style="background:var(--${k})">${v.n}</button>`).join("")}</div>
+  <div class="row"><label>Horas nocturnas (si no son 8 h de noche)</label><input type="number" id="dhn" step="0.5" value="${r.hn??''}" placeholder="auto"></div>
+  <div class="row"><label>Horas extra</label><input type="number" id="dhx" step="0.5" value="${r.hx||0}"></div>
+  <div class="row"><label>Días de descanso generados (jornada especial, etc.)</label><input type="number" id="dgen" step="1" value="${r.gen||0}"></div>
+  <div class="row"><label>Nota</label><input id="dnota" value="${r.nota||''}" style="flex:1"></div>
+  <div class="row" style="justify-content:flex-end"><button class="b" id="dborrar">Borrar día</button><button class="b" id="dcancel">Cancelar</button><button class="b p" id="dok">Guardar</button></div>`;
+  let t=r.t; dl.querySelectorAll(".types button").forEach(b=>b.onclick=()=>{t=b.dataset.t;dl.querySelectorAll(".types button").forEach(x=>x.classList.toggle("sel",x===b))});
+  dl.querySelector("#dcancel").onclick=()=>dl.close();
+  dl.querySelector("#dborrar").onclick=()=>{delete S.dias[f];save();dl.close();render()};
+  dl.querySelector("#dok").onclick=()=>{if(!t){dl.close();return} const hn=dl.querySelector("#dhn").value;
+    S.dias[f]={t,hx:+dl.querySelector("#dhx").value||0,gen:+dl.querySelector("#dgen").value||0,nota:dl.querySelector("#dnota").value,...(hn!==''?{hn:+hn}:{})};save();dl.close();render()};
+  dl.showModal();}
+function rellenarSemana(){const dl=document.getElementById("dlg");
+  dl.innerHTML=`<h3 style="margin-top:0">Rellenar rango</h3>
+  <div class="row"><label>Desde</label><input type="date" id="rd" value="${Y}-01-01"></div>
+  <div class="row"><label>Hasta</label><input type="date" id="rh" value="${Y}-01-07"></div>
+  <div class="row"><label>Turno</label><select id="rt">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("")}<option value="X">Borrar</option></select></div>
+  <div class="row"><label>Días</label><select id="rq"><option value="lv">Solo lunes a viernes laborables</option><option value="todos">Todos los días</option><option value="fs">Solo sábado y domingo</option></select></div>
+  <div class="row" style="justify-content:flex-end"><button class="b" onclick="document.getElementById('dlg').close()">Cancelar</button><button class="b p" id="rok">Aplicar</button></div>`;
+  dl.querySelector("#rok").onclick=()=>{const a=pISO(dl.querySelector("#rd").value),b=pISO(dl.querySelector("#rh").value),t=dl.querySelector("#rt").value,q=dl.querySelector("#rq").value;
+    for(let x=new Date(a);x<=b;x.setDate(x.getDate()+1)){const y=x.getFullYear(),m=x.getMonth(),d=x.getDate(),w=dow(y,m,d),f=iso(y,m,d);
+      const lab=w<5&&!festivosAño(y).has(f)&&!esNoLaborableEmpresa(y,m,d);
+      if(q==="lv"&&!lab)continue; if(q==="fs"&&w<5)continue;
+      if(t==="X")delete S.dias[f]; else S.dias[f]={...(S.dias[f]||{}),t};}
+    save();dl.close();render()};
+  dl.showModal();}
+
+let mesNom=null;
+function bannerCobro(y,m){
+  const k=`${y}-${pad(m+1)}`, R=S.nominas[k]||{}, sig=S.perfil.plusesMesSiguiente!==false;
+  const pm=m===0?11:m-1, py=m===0?y-1:y;
+  const cobro=R.abono?pISO(R.abono).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}):`a finales de ${MESES[m].toLowerCase()} de ${y} (hacia el día 28; previsto)`;
+  return `<div class="alert ok" style="font-size:15px"><b>📅 Nómina de ${MESES[m].toLowerCase()} ${y}: la cobras ${R.abono?"el ":""}${cobro}.</b><br>
+  • <b>Salario base${esProrr(k)?" y prorrata de pagas":""}:</b> los días del 1 al ${dim(y,m)} de ${MESES[m].toLowerCase()} (se paga el mes en curso).<br>
+  • <b>Nocturnidad, cuarto turno, desplazamiento, festivos y horas extra:</b> ${sig?`lo que trabajaste en <b>${MESES[pm].toLowerCase()} ${py}</b> (los pluses se pagan el mes siguiente)`:`lo trabajado en ${MESES[m].toLowerCase()}`}.<br>
+  • Lo que trabajes en ${MESES[m].toLowerCase()} en pluses lo verás en la nómina de <b>${MESES[(m+1)%12].toLowerCase()}${m===11?" "+(y+1):""}</b>.</div>`}
+function vNomina(){
+  const ks=Object.keys(S.nominas).filter(k=>k.startsWith(Y+"-")).sort();
+  if(mesNom===null||!mesNom.startsWith(Y+"-")) mesNom=ks[ks.length-1]||`${Y}-${pad(Math.max(0,mesActualIdx())+1)}`;
+  const [y,mm]=mesNom.split("-").map(Number), n=nominaTeorica(y,mm-1), R=S.nominas[mesNom]||{};
+  const fld=(id,lab,step="0.01")=>`<div class="row"><label>${lab}</label><input type="number" step="${step}" data-n="${id}" value="${R[id]??''}"></div>`;
+  return `<div class="card"><h2>Nómina de <select onchange="mesNom=this.value;render()">${MESES.map((x,i)=>`<option value="${Y}-${pad(i+1)}" ${mesNom===`${Y}-${pad(i+1)}`?'selected':''}>${x} ${Y}${S.nominas[`${Y}-${pad(i+1)}`]?' ✓ cobrada':''}</option>`).join("")}</select></h2>
+   ${bannerCobro(y,mm-1)}${N(y).provisional?`<div class="alert">Tablas de ${y} provisionales: 2026 + 2,5 % (convenio, art. 7.3). Si la suma del IPC de dic-2025 y dic-2026 supera el 6 %, habrá una subida adicional. Faltan las fiestas locales de ${y}.</div>`:""}<p class="mute">Comparo lo que <b>debería</b> pagarte la empresa según el convenio y el Pacto con lo que <b>pone tu nómina</b>. Los pluses (nocturnidad, cuarto turno, desplazamiento, festivos y horas extra) se pagan el mes siguiente al trabajado (Pacto, art. 12), así que los comparo con tu calendario del mes anterior. Si ese mes no tiene días apuntados, uso las cantidades de tu nómina y compruebo solo los precios.</p>
+   <table><tr><th>Concepto</th><th>Cantidad</th><th>Precio convenio</th><th>Debería ser</th><th>Tu nómina</th><th>Diferencia</th></tr>
+   ${n.L.map(l=>{const d=l.real==null?null:+(l.real-l.imp).toFixed(2);const show=!l.info;
+     return `<tr><td>${l.c}<br><small>${l.nota||''}</small></td><td>${show?num(l.q):''}</td><td>${show?num(l.p):''}</td><td>${l.info&&!l.p?'incluido':eur(l.imp)}</td><td>${l.real==null?'—':eur(l.real)}</td><td class="diff ${d==null||!show?'':Math.abs(d)<0.5?'ok':d<0?'bad':'ok'}">${d==null||!show?'':Math.abs(d)<0.5?'✓':(d>0?'+':'')+eur(d)}</td></tr>`}).join("")}
+   <tr><th>Total devengado</th><th></th><th></th><th>${eur(n.dev)}</th><th>${R.devengado!=null?eur(R.devengado):'—'}</th><th></th></tr></table></div>
+  <div class="grid">
+   <div class="card"><h2>Deducciones estimadas</h2><table>
+    <tr><td>Base de cotización ${n.prorrateado?"(= devengado; la prorrata de pagas ya va dentro)":`(devengado sin pagas extra ni atrasos + prorrata de pagas ${eur(n.prorr)}, que se cotiza cada mes aunque cobres 14 pagas)`}</td><td>${eur(n.base)}</td></tr>
+    <tr><td>Contingencias comunes ${S.perfil.ssTipos.cc} %</td><td>${eur(n.ss.cc)}</td></tr>
+    <tr><td>Desempleo ${S.perfil.ssTipos.des} %</td><td>${eur(n.ss.des)}</td></tr>
+    <tr><td>Formación ${S.perfil.ssTipos.fp} %</td><td>${eur(n.ss.fp)}</td></tr>
+    <tr><td>MEI ${S.perfil.ssTipos.mei} %</td><td>${eur(n.ss.mei)}</td></tr>
+    <tr><td>IRPF ${num(n.irpfPct)} % (tipo de tu nómina)</td><td>${eur(n.irpf)}</td></tr>
+    <tr><th>Líquido estimado</th><th>${eur(n.liq)}</th></tr>
+    <tr><td>Líquido en tu nómina</td><td>${R.liquido!=null?eur(R.liquido):'—'}</td></tr></table>
+    <small>Con 14 pagas, la Seguridad Social cotiza cada mes la parte proporcional de las pagas (casilla «PRORRATEO» de tu nómina), pero ese dinero no lo cobras hasta que llega la paga. La empresa suma además pequeños conceptos en especie («PRORRAT.P», unos 27 €), por eso puede haber unos céntimos de diferencia.</small></div>
+   <div class="card"><h2>Lo que pone tu nómina</h2>
+    ${fld("dias","Días salario base","1")}${fld("precioBase","Precio salario base")}${fld("hNoct","Horas nocturnas","0.5")}${fld("precioNoct","Precio hora nocturna")}
+    ${fld("j4T","Jornadas plus 4.º turno","1")}${fld("precio4T","Precio plus 4.º turno")}${fld("excesos","Excesos pagados (nº)","1")}${fld("precioExceso","Precio exceso")}
+    ${fld("desplazDias","Días plus desplazamiento","1")}${fld("precioDesplaz","Precio desplazamiento")}${fld("polival","Importe polivalencia")}${fld("gratVac","Gratificación vacaciones (€)")}
+    ${fld("ppp","Prorrata pagas P.P.P. (€)")}${fld("pagaExtra","Paga extra cobrada (€)")}${fld("atrasos","Atrasos (€)")}${fld("otros","Otros conceptos (€)")}${fld("devengado","Total devengado")}${fld("liquido","Líquido")}${fld("irpf","Tipo IRPF %")}
+    <div class="row"><button class="b" onclick="delete S.nominas[mesNom];delete S.excesosPagados[mesNom];save();render()">Vaciar este mes</button></div></div>
+  </div>`;
+}
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.n;if(!id)return;
+  S.nominas[mesNom]=S.nominas[mesNom]||{};const v=e.target.value;if(v==="")delete S.nominas[mesNom][id];else S.nominas[mesNom][id]=+v;
+  if(id==="excesos"){if(v==="")delete S.excesosPagados[mesNom];else S.excesosPagados[mesNom]=+v}
+  save();render()});
+
+function vAjustes(){
+  const p=S.perfil, nv=N();
+  const loc=(S.locales[Y]||[]);
+  return `<div class="grid">
+  <div class="card"><h2>Tus datos</h2>
+   <div class="row"><label>Fecha de ingreso</label><input type="date" value="${p.ingreso}" onchange="S.perfil.ingreso=this.value;save();render()"></div>
+   <div class="row"><label>Grupo inicial</label><select onchange="S.perfil.grupoInicial=this.value;save();render()">${["I","II","III","IV","V"].map(g=>`<option ${g===p.grupoInicial?'selected':''}>${g}</option>`).join("")}</select></div>
+   ${p.cambiosGrupo.map((c,i)=>`<div class="row"><label>Cambio de grupo ${i+1}</label><input type="date" value="${c.desde}" onchange="S.perfil.cambiosGrupo[${i}].desde=this.value;save();render()"> a <select onchange="S.perfil.cambiosGrupo[${i}].grupo=this.value;save();render()">${["I","II","III","IV","V"].map(g=>`<option ${g===c.grupo?'selected':''}>${g}</option>`).join("")}</select> <button class="b" onclick="S.perfil.cambiosGrupo.splice(${i},1);save();render()">✕</button></div>`).join("")}
+   <div class="row"><button class="b" onclick="S.perfil.cambiosGrupo.push({desde:'${Y}-01-01',grupo:'III'});save();render()">+ Añadir cambio de grupo</button></div>
+   <div class="row"><label>Cobro plus desplazamiento</label><input type="checkbox" ${p.desplaz?'checked':''} onchange="S.perfil.desplaz=this.checked;save();render()"></div>
+   <div class="row"><label>Complemento polivalencia</label><select onchange="S.perfil.polivalencia=this.value;save();render()"><option value="auto" ${p.polivalencia==='auto'?'selected':''}>Según antigüedad y grupo</option><option value="no" ${p.polivalencia==='no'?'selected':''}>No me corresponde</option></select></div>
+   <div class="row"><label>Festivo trabajado</label><select onchange="S.perfil.opcionFestivo=this.value;save();render()"><option value="pago" ${p.opcionFestivo==='pago'?'selected':''}>Cobrar 275 €</option><option value="mixto" ${p.opcionFestivo==='mixto'?'selected':''}>70 € + 2 días de descanso</option></select></div>
+   <div class="row"><label>Pagas en ${Y}</label><select onchange="(S.perfil.pagasProrr=S.perfil.pagasProrr||{})[${Y}]=+this.value;save();render()">${[[12,"12 pagas (prorrateadas)"],[0,"14 pagas"],...[1,2,3,4,5,6,7,8,9,10,11].map(n=>[n,`Prorrateadas hasta ${MESES[n-1].toLowerCase()}`])].map(([v,l])=>`<option value="${v}" ${mesesProrr(Y)===v?'selected':''}>${l}</option>`).join("")}</select><small>cambia el año arriba para otros años</small></div>
+   <div class="row"><label>Los pluses se cobran</label><select onchange="S.perfil.plusesMesSiguiente=this.value==='sig';save();render()"><option value="sig" ${p.plusesMesSiguiente!==false?'selected':''}>El mes siguiente (Pacto art. 12)</option><option value="mismo" ${p.plusesMesSiguiente===false?'selected':''}>El mismo mes</option></select></div>
+   <div class="row"><label>IRPF por defecto %</label><input type="number" step="0.01" value="${p.irpf}" onchange="S.perfil.irpf=+this.value;save()"></div>
+  </div>
+  <div class="card"><h2>Festivos ${Y}</h2>
+   <p class="mute">Autonómicos y nacionales: ${(nv.festivos||[]).filter(f=>f.startsWith(Y)).map(f=>pISO(f).toLocaleDateString("es-ES",{day:"numeric",month:"short"})).join(", ")}. Además, el 24 y el 31 de diciembre no son laborables (Pacto, art. 15).</p>
+   <p><b>Fiestas locales de Salem</b> (2 al año):</p>
+   ${loc.map((f,i)=>`<div class="row"><input type="date" value="${f}" onchange="S.locales[${Y}][${i}]=this.value;save();render()"> <button class="b" onclick="S.locales[${Y}].splice(${i},1);save();render()">✕</button></div>`).join("")}
+   <div class="row"><button class="b" onclick="(S.locales[${Y}]=S.locales[${Y}]||[]).push('${Y}-09-29');save();render()">+ Añadir fiesta local</button></div>
+  </div>
+  <div class="card"><h2>Tablas del convenio ${Y}</h2>
+   <table><tr><th>Grupo</th><th>Base €/día</th><th>Hora nocturna</th><th>Hora extra</th><th>Exceso jornada</th></tr>
+   ${Object.entries(nv.grupos).map(([g,v])=>`<tr><td>${g}</td>${["base","noct","hextra","exceso"].map(c=>`<td><input type="number" step="0.01" value="${v[c]??''}" onchange="N().grupos['${g}'].${c}=+this.value;save()"></td>`).join("")}</tr>`).join("")}</table>
+   ${[["plus4T","Plus 4.º turno (€/jornada finde)"],["plus4TAnterior","Plus 4.º turno anterior"],["desplazAnual","Plus desplazamiento (€/año)"],["polivAnual","Polivalencia por tramo (€/año)"],["gratVacDias","Gratificación vacaciones (días)"],["gratVacProrrateada","Días de gratificación ya cobrados prorrateados"],["jornadaAnualH","Jornada anual (horas)"],["vacLaborables","Vacaciones (días laborables)"]].map(([k,l])=>`<div class="row"><label>${l}</label><input type="number" step="0.0001" value="${nv[k]}" onchange="N().${k}=+this.value;save();render()"></div>`).join("")}
+   <div class="row"><label>Nuevo plus 4.º turno desde</label><input type="date" value="${nv.plus4TDesde||''}" onchange="N().plus4TDesde=this.value||null;save();render()"></div>
+   <div class="row"><button class="b" onclick="nuevoAño()">+ Preparar año ${Math.max(...Object.keys(S.normativa).map(Number))+1}</button></div>
+  </div>
+  <div class="card"><h2>Copia de seguridad</h2>
+   <p class="mute">Tus datos viven en este navegador. Exporta una copia de vez en cuando.</p>
+   <div class="row"><button class="b p" onclick="exportar(true)">Guardar calendario para la revisión</button><button class="b" onclick="exportar()">Exportar copia</button><label class="b" style="min-width:0;color:var(--ink)">Importar copia<input type="file" accept=".json" class="hide" onchange="importar(this.files[0])"></label></div>
+   <div class="row"><button class="b" onclick="if(confirm('¿Borrar todos los datos y volver a empezar?')){localStorage.removeItem(KEY);S=DEF();save();render()}">Restablecer todo</button></div>
+  </div></div>`;
+}
+function nuevoAño(){const ys=Object.keys(S.normativa).map(Number),u=Math.max(...ys),n=u+1;
+  const pct=+prompt(`Subida salarial para ${n} en % (el convenio prevé 2,5 % para 2027; revísalo con las tablas oficiales):`,"2.5");if(isNaN(pct))return;
+  const c=JSON.parse(JSON.stringify(S.normativa[u]));for(const g in c.grupos)for(const k of ["base","noct","hextra"])c.grupos[g][k]=+(c.grupos[g][k]*(1+pct/100)).toFixed(2);
+  c.festivos=[];c.plus4TDesde=null;if(n===2027)c.gratVacDias=22;S.normativa[n]=c;S.locales[n]=[];Y=n;save();
+  alert(`Año ${n} creado. Añade sus festivos (los publica el DOGV) en Ajustes y revisa las tablas.`);render()}
+function exportar(rev){S.guardado=new Date().toISOString();save();const nomb=rev?"calendario-nominas.json":`auditor-nomina-copia-${hoyISO()}.json`;if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.exportar){window.webkit.messageHandlers.exportar.postMessage({nombre:nomb,texto:JSON.stringify(S,null,1)});return}const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=rev?"calendario-nominas.json":`auditor-nomina-copia-${hoyISO()}.json`;a.click();if(rev)setTimeout(()=>alert("Guardado como «calendario-nominas.json». Muévelo a Documentos › NÓMINAS 2026 (o configura Safari para descargar en esa carpeta) y en la próxima revisión lo compararé con tus nóminas."),300)}
+function importar(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);save();render();alert("Copia importada.")}catch(e){alert("El archivo no es válido.")}};r.readAsText(f)}
+
+function vAyuda(){return `<div class="card"><h2>Cómo funciona</h2>
+<p><b>1. Apunta tus días</b> en Calendario: mañana (M), tarde (T), noche (N), central (C), vacaciones (V), descanso por día de más (D), permiso (P), baja (B) o libre (L). Un día trabajado en sábado o domingo cuenta como jornada de cuarto turno.</p>
+<p><b>2. Días de más.</b> Cada día laborable (lunes a viernes sin festivo) el calendario te exige una jornada, salvo que estés de vacaciones, permiso o baja. Saldo = jornadas trabajadas − jornadas exigidas + días de descanso generados − excesos que ya te han pagado. Si el saldo es positivo, has trabajado días de más.</p>
+<p><b>3. Nómina.</b> Introduce lo que pone tu nómina (cantidades y precios). La app calcula lo que debería ser según el convenio de bebidas de la Comunitat Valenciana 2025-2027 y el Pacto de Coceda Salem, y marca en rojo lo que te pagan de menos.</p>
+<h3>Reglas aplicadas</h3><ul>
+<li>Salario base por días naturales, precio diario del grupo (convenio, art. 7).</li>
+<li>Nocturnidad: horas entre 22:00 y 06:00 al precio de la tabla (convenio, art. 9).</li>
+<li>Plus cuarto turno: 100 € por jornada de 8 h en fin de semana desde el 1/04/2026 (Pacto, art. 5.g).</li>
+<li>Exceso de jornada de cuarto turno: Grupo II 165,36 €, Grupo III 175,68 €, Grupo IV 177,12 €, Grupo V 188,72 €. Se puede disfrutar 1 de cada 3 acumulados (Pacto, art. 5.g).</li>
+<li>Plus desplazamiento: 1.000 €/año repartidos entre días trabajados + vacaciones laborables (Pacto, art. 5.c). Se usa el divisor de 242 días de tus nóminas.</li>
+<li>Polivalencia: 400 €/año por tramo desde el 3.er año de antigüedad para Grupos III a V (Pacto, art. 5.d). Se empieza a cobrar al cumplir 3 años de antigüedad (en tu caso, el 11/04/2027).</li>
+<li>Festivo trabajado: 275 € o 70 € + 2 días de descanso (Pacto, art. 13).</li>
+<li>24 y 31 de diciembre no laborables (Pacto, art. 15). Jornada anual 1.768 h (convenio, art. 16).</li>
+<li>Gratificación de vacaciones: 20 días de salario base en 2026 y 22 en 2027 (convenio, art. 11).</li></ul>
+<p class="mute">Esta herramienta te ayuda a detectar posibles errores. Si encuentras una diferencia, pide explicación por escrito a RRHH o consulta con el comité de empresa.</p></div>`}
+
+render();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
