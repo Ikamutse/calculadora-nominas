@@ -342,8 +342,12 @@ let page="inicio";
 function nav(){document.getElementById("nav").innerHTML=Object.entries(PAGES).map(([k,v])=>`<button class="${k===page?'on':''}" onclick="go('${k}')">${v}</button>`).join("")}
 function go(p){page=p;render()}
 function yearSel(){const s=document.getElementById("year");const ys=[...new Set([...Object.keys(S.normativa).map(Number),Y])].sort();s.innerHTML=ys.map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join("");s.onchange=e=>{Y=+e.target.value;render()}}
-function render(){nav();yearSel();const el=document.getElementById("main");el.innerHTML=({inicio:vInicio,cal:vCal,nomina:vNomina,imp:vImp,ajustes:vAjustes,ayuda:vAyuda})[page]();if(page==="cal")bindCal()}
+function render(){nav();yearSel();const el=document.getElementById("main");el.innerHTML=(page==="inicio"&&!Object.keys(S.nominas).length&&!Object.keys(S.dias).length?bienvenida():"")+({inicio:vInicio,cal:vCal,nomina:vNomina,imp:vImp,ajustes:vAjustes,ayuda:vAyuda})[page]();if(page==="cal")bindCal()}
 
+function bienvenida(){return `<div class="card" style="border:2px solid var(--acc)"><h2>👋 ¿Ya usas la app en otro dispositivo?</h2>
+ <p>Aquí todavía no hay datos. Para traer tu calendario y tus nóminas: en el otro dispositivo (tu Mac) ve a <b>Ajustes › Exportar copia</b>, pasa el archivo a este dispositivo (AirDrop › Guardar en Archivos) y pulsa este botón:</p>
+ <label class="b p" style="display:inline-block">📥 Importar copia<input type="file" accept=".json,application/json" class="hide" onchange="importar(this.files[0])"></label>
+ <p class="mute" style="margin-top:10px">Para ver otro año (por ejemplo 2027), cambia el selector <b>Año</b> de arriba a la derecha.</p></div>`}
 function mesActualIdx(){const t=new Date();return t.getFullYear()>Y?11:t.getFullYear()<Y?-1:t.getMonth()}
 function vInicio(){
   const hasta=mesActualIdx(); const {meses,t}=resumenAño(Y,Math.max(hasta,0));
